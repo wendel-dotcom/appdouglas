@@ -1,0 +1,19 @@
+{
+  "name": "controle-gastos-db",
+  "version": "2.0.0",
+  "description": "Aplicacao web de controle de gastos com login, Netlify Functions e banco Postgres/Neon.",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'Site estatico pronto em public/'",
+    "start": "netlify dev"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "@netlify/database": "^1.0.0",
+    "bcryptjs": "^2.4.3"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.38.1"
+  }
+}

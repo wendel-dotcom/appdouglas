@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle de Gastos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="loginView" class="login-shell">
+    <section class="login-card">
+      <div class="brand-mark">R$</div>
+      <h1>Controle de Gastos</h1>
+      <p>Acesse o painel financeiro mensal.</p>
+      <form id="loginForm" class="stack">
+        <label>Usuario
+          <input id="username" autocomplete="username" required value="Douglas">
+        </label>
+        <label>Senha
+          <input id="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="primary" type="submit">Entrar</button>
+        <small id="loginMessage" class="message"></small>
+      </form>
+    </section>
+  </main>
+
+  <main id="appView" class="app hidden">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">Dashboard financeiro</span>
+        <h1>Controle de Gastos</h1>
+      </div>
+      <div class="top-actions">
+        <label class="month-picker">Mes
+          <input id="monthFilter" type="month">
+        </label>
+        <button id="refreshBtn" class="ghost">Atualizar</button>
+        <button id="logoutBtn" class="danger">Sair</button>
+      </div>
+    </header>
+
+    <section class="cards">
+      <article class="card"><span>Total do mes</span><strong id="totalMonth">R$ 0,00</strong></article>
+      <article class="card"><span>Compras</span><strong id="countMonth">0</strong></article>
+      <article class="card"><span>Maior gasto</span><strong id="maxExpense">R$ 0,00</strong></article>
+      <article class="card"><span>Media por compra</span><strong id="avgExpense">R$ 0,00</strong></article>
+    </section>
+
+    <section class="grid two">
+      <article class="panel">
+        <div class="panel-head"><h2>Novo gasto</h2><small>Salvo no banco de dados</small></div>
+        <form id="expenseForm" class="expense-form">
+          <input type="hidden" id="expenseId">
+          <label>Estabelecimento
+            <input id="establishment" placeholder="Ex.: Padaria Central" required>
+          </label>
+          <label>Valor
+            <input id="amount" type="number" step="0.01" min="0" placeholder="0,00" required>
+          </label>
+          <label>Data
+            <input id="spentAt" type="date" required>
+          </label>
+          <label>Categoria
+            <select id="categoryId" required></select>
+          </label>
+          <label>Pagamento
+            <select id="paymentMethod">
+              <option>Pix</option>
+              <option>Debito</option>
+              <option>Credito</option>
+              <option>Dinheiro</option>
+              <option>Boleto</option>
+              <option>Outros</option>
+            </select>
+          </label>
+          <label class="full">Observacoes
+            <input id="notes" placeholder="Opcional">
+          </label>
+          <div class="form-actions full">
+            <button class="primary" type="submit">Salvar gasto</button>
+            <button id="cancelEditBtn" class="ghost hidden" type="button">Cancelar edicao</button>
+          </div>
+          <small id="formMessage" class="message full"></small>
+        </form>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head"><h2>Categorias</h2><small>Crie novas categorias</small></div>
+        <form id="categoryForm" class="category-form">
+          <input id="categoryName" placeholder="Ex.: Pet shop" required>
+          <input id="categoryColor" type="color" value="#64748b" aria-label="Cor da categoria">
+          <button class="ghost" type="submit">Adicionar</button>
+        </form>
+        <div id="categoryList" class="chips"></div>
+      </article>
+    </section>
+
+    <section class="grid two">
+      <article class="panel chart-panel">
+        <div class="panel-head"><h2>Gastos por categoria</h2><small>Onde o dinheiro esta indo</small></div>
+        <canvas id="categoryChart" height="260"></canvas>
+      </article>
+      <article class="panel chart-panel">
+        <div class="panel-head"><h2>Evolucao diaria</h2><small>Total gasto por dia</small></div>
+        <canvas id="dailyChart" height="260"></canvas>
+      </article>
+    </section>
+
+    <section class="grid two">
+      <article class="panel">
+        <div class="panel-head"><h2>Top gastos</h2><small>Maiores compras do periodo</small></div>
+        <div id="topExpenses" class="list"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2>Pagamento</h2><small>Distribuicao por meio usado</small></div>
+        <div id="paymentList" class="list"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head responsive-head">
+        <div><h2>Historico do mes selecionado</h2><small>Edite, exclua ou consulte meses anteriores pelo seletor acima.</small></div>
+        <input id="textFilter" placeholder="Buscar estabelecimento...">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Estabelecimento</th><th>Categoria</th><th>Pagamento</th><th>Valor</th><th>Acoes</th></tr></thead>
+          <tbody id="expenseTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
