@@ -137,6 +137,25 @@ function renderExpenses() {
       <td><div class="row-actions"><button class="ghost" onclick="editExpense('${e.id}')">Editar</button><button class="danger" onclick="deleteExpense('${e.id}')">Excluir</button></div></td>
     </tr>
   `).join('') : '<tr><td colspan="6" class="empty">Nenhum gasto encontrado para este mes.</td></tr>';
+
+  $('expenseCards').innerHTML = rows.length ? rows.map(e => `
+    <article class="expense-card">
+      <div class="expense-card-top">
+        <div>
+          <b>${escapeHtml(e.establishment)}</b>
+          <small>${formatDate(e.spent_at)} · ${escapeHtml(e.category_name || 'Sem categoria')}</small>
+        </div>
+        <strong>${money.format(e.amount || 0)}</strong>
+      </div>
+      <div class="expense-card-meta">
+        <span>${escapeHtml(e.payment_method || 'Pagamento nao informado')}</span>
+      </div>
+      <div class="expense-card-actions">
+        <button class="ghost" onclick="editExpense('${e.id}')">Editar</button>
+        <button class="danger" onclick="deleteExpense('${e.id}')">Excluir</button>
+      </div>
+    </article>
+  `).join('') : '<div class="empty">Nenhum gasto encontrado para este mes.</div>';
 }
 
 async function saveExpense(event) {
@@ -202,23 +221,25 @@ async function addCategory(event) {
 function drawBarChart(canvasId, data, labelKey) {
   const canvas = $(canvasId);
   const ctx = canvas.getContext('2d');
-  const { w, h } = setupCanvas(canvas, ctx);
+  const { w, h, isMobile } = setupCanvas(canvas, ctx);
   ctx.clearRect(0, 0, w, h);
   if (!data.length) return drawEmpty(ctx, w, h);
-  const max = Math.max(...data.map(d => d.total), 1);
-  const gap = 14;
-  const barH = Math.max(24, (h - 30 - gap * (data.length - 1)) / data.length);
-  ctx.font = '24px sans-serif';
-  data.slice(0, 7).forEach((d, i) => {
-    const y = 18 + i * (barH + gap);
-    const width = Math.max(6, (w - 150) * (d.total / max));
+  const items = data.slice(0, isMobile ? 5 : 7);
+  const max = Math.max(...items.map(d => d.total), 1);
+  const gap = isMobile ? 10 : 14;
+  const barH = Math.max(isMobile ? 22 : 24, (h - 26 - gap * (items.length - 1)) / items.length);
+  const valueWidth = isMobile ? 92 : 150;
+  const fontSize = isMobile ? 12 : 16;
+  items.forEach((d, i) => {
+    const y = 14 + i * (barH + gap);
+    const width = Math.max(8, (w - valueWidth) * (d.total / max));
     ctx.fillStyle = d.color || '#2563eb';
-    roundRect(ctx, 0, y, width, barH, 12);
+    roundRect(ctx, 0, y, width, barH, 10);
     ctx.fillStyle = '#0f172a';
-    ctx.font = '22px sans-serif';
-    ctx.fillText(d[labelKey], 8, y + barH / 2 + 7);
+    ctx.font = `700 ${fontSize}px sans-serif`;
+    ctx.fillText(truncateText(ctx, d[labelKey], Math.max(80, width - 12)), 8, y + barH / 2 + fontSize / 3);
     ctx.textAlign = 'right';
-    ctx.fillText(money.format(d.total), w - 4, y + barH / 2 + 7);
+    ctx.fillText(money.format(d.total), w - 4, y + barH / 2 + fontSize / 3);
     ctx.textAlign = 'left';
   });
 }
@@ -226,10 +247,10 @@ function drawBarChart(canvasId, data, labelKey) {
 function drawLineChart(canvasId, data) {
   const canvas = $(canvasId);
   const ctx = canvas.getContext('2d');
-  const { w, h } = setupCanvas(canvas, ctx);
+  const { w, h, isMobile } = setupCanvas(canvas, ctx);
   ctx.clearRect(0, 0, w, h);
   if (!data.length) return drawEmpty(ctx, w, h);
-  const pad = 28;
+  const pad = isMobile ? 18 : 28;
   const max = Math.max(...data.map(d => d.total), 1);
   const points = data.map((d, i) => ({
     x: pad + (i * (w - pad * 2)) / Math.max(data.length - 1, 1),
@@ -240,37 +261,47 @@ function drawLineChart(canvasId, data) {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(pad, h - pad); ctx.lineTo(w - pad, h - pad); ctx.stroke();
   ctx.strokeStyle = '#2563eb';
-  ctx.lineWidth = 5;
+  ctx.lineWidth = isMobile ? 3 : 5;
   ctx.beginPath();
   points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
   ctx.stroke();
   ctx.fillStyle = '#2563eb';
-  points.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill(); });
+  points.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, isMobile ? 4 : 7, 0, Math.PI * 2); ctx.fill(); });
   const last = points.at(-1);
   ctx.fillStyle = '#0f172a';
-  ctx.font = '22px sans-serif';
+  ctx.font = `800 ${isMobile ? 12 : 16}px sans-serif`;
   ctx.textAlign = 'right';
-  ctx.fillText(money.format(last.raw.total), w - pad, Math.max(28, last.y - 12));
+  ctx.fillText(money.format(last.raw.total), w - pad, Math.max(20, last.y - 8));
   ctx.textAlign = 'left';
 }
 
 function setupCanvas(canvas, ctx) {
   const ratio = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
-  const w = Math.max(320, rect.width);
-  const h = Number(canvas.getAttribute('height'));
-  canvas.width = w * ratio;
-  canvas.height = h * ratio;
+  const isMobile = window.matchMedia('(max-width: 640px)').matches;
+  const w = Math.max(280, rect.width);
+  const cssHeight = rect.height || Number(canvas.getAttribute('height')) || 220;
+  const h = Math.max(isMobile ? 150 : 220, cssHeight);
+  canvas.width = Math.round(w * ratio);
+  canvas.height = Math.round(h * ratio);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return { w, h };
+  return { w, h, isMobile };
 }
 
 function drawEmpty(ctx, w, h) {
   ctx.fillStyle = '#64748b';
-  ctx.font = '18px sans-serif';
+  ctx.font = '14px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Sem dados para o periodo.', w / 2, h / 2);
   ctx.textAlign = 'left';
+}
+
+function truncateText(ctx, text, maxWidth) {
+  const value = String(text || '');
+  if (ctx.measureText(value).width <= maxWidth) return value;
+  let out = value;
+  while (out.length > 4 && ctx.measureText(out + '...').width > maxWidth) out = out.slice(0, -1);
+  return out + '...';
 }
 
 function roundRect(ctx, x, y, w, h, r) {

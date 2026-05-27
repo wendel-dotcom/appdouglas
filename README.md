@@ -83,3 +83,15 @@ O sistema cria automaticamente as tabelas no primeiro uso. O arquivo `schema.sql
 ## Observação sobre deploy manual por ZIP/arrastar e soltar
 
 O deploy manual da Netlify é ótimo para site estático simples, mas esta versão usa Functions e dependências. Para evitar erro 404 ou API quebrada, prefira GitHub conectado à Netlify ou Netlify CLI.
+
+## Atualizacao mobile/iPhone
+
+Esta versao inclui melhorias para uso no Safari do iPhone:
+
+- Graficos com altura fixa e menor em telas pequenas.
+- Historico em formato de cards no mobile, sem tabela lateral.
+- Botoes Editar e Excluir sempre visiveis no card do gasto.
+- Inputs com tamanho adequado para evitar zoom automatico do Safari.
+- Ajustes de safe area para iPhones com notch.
+
+Depois de subir esta versao para o GitHub, faca novo deploy na Netlify. Nao e necessario alterar as variaveis de ambiente se a versao anterior ja estava funcionando.
